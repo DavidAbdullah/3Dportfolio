@@ -1,11 +1,11 @@
 import React, { Suspense, useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Preload, useGLTF } from "@react-three/drei";
-
 import CanvasLoader from "../Loader";
 
 const Computers = ({ scale, position, isMobile }) => {
-  const computer = useGLTF("./desktop_pc/scene.gltf");
+  // Correctly resolves to /3Dportfolio/desktop_pc/scene.gltf
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}desktop_pc/scene.gltf`);
 
   return (
     <mesh>
@@ -20,10 +20,9 @@ const Computers = ({ scale, position, isMobile }) => {
       />
       <pointLight intensity={3} />
       <primitive
-        object={computer.scene}
+        object={scene}
         scale={scale}
         position={position}
-        // Slight rotation adjustment for a better profile view on mobile
         rotation={isMobile ? [-0.01, -0.2, -0.1] : [-0.01, -0.1, -0.1]}
       />
     </mesh>
@@ -39,12 +38,7 @@ const ComputersCanvas = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // PROPORTIONAL SCALING MATH
-  // Base scale is 0.75 for desktop (widths > 1200px).
-  // It shrinks dynamically as width decreases, with a floor of 0.35 for tiny screens.
   const dynamicScale = Math.max(0.35, Math.min(0.75, (width / 1400) * 0.75));
-  
-  // Adjust position: push it lower and further back on mobile (width < 600)
   const isMobile = width < 600;
   const dynamicPosition = isMobile ? [0, -4.5, -2.2] : [0, -3.25, -1.5];
 
@@ -53,7 +47,6 @@ const ComputersCanvas = () => {
       frameloop='demand'
       shadows
       dpr={[1, 2]}
-      // Increasing FOV slightly on mobile can also help the model feel "smaller"
       camera={{ position: [20, 3, 5], fov: isMobile ? 35 : 25 }}
       gl={{ preserveDrawingBuffer: true }}
     >
@@ -63,13 +56,8 @@ const ComputersCanvas = () => {
           maxPolarAngle={Math.PI / 2}
           minPolarAngle={Math.PI / 2}
         />
-        <Computers 
-            scale={dynamicScale} 
-            position={dynamicPosition} 
-            isMobile={isMobile} 
-        />
+        <Computers scale={dynamicScale} position={dynamicPosition} isMobile={isMobile} />
       </Suspense>
-
       <Preload all />
     </Canvas>
   );

@@ -1,8 +1,9 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  base: '/3Dportfolio/', // This is mandatory for hosting on GitHub Pages
-});
+  // If you are deploying to username.github.io/repo, 
+  // ensure base matches your repository name exactly (with leading/trailing slashes)
+  base: "/3Dportfolio/", 
+})
