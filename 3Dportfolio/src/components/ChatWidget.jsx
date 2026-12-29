@@ -7,6 +7,8 @@ const STARTER_PROMPTS = [
   "How can I contact David?",
 ];
 
+const STATS_URL = "https://portfolio-chat-api-omega.vercel.app/api/stats";
+
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -39,7 +41,7 @@ export default function ChatWidget() {
               id: Date.now() + 1,
               role: "assistant",
               content:
-                "UI is working! Once we connect your serverless /api/chat endpoint, I'll answer with real AI responses.",
+                "UI is working! Once we connect your serverless /api/chat endpoint, I'll answer questions here.",
             },
           ]);
           setIsLoading(false);
@@ -69,13 +71,21 @@ export default function ChatWidget() {
           content: data.reply || data.text || "No response received.",
         },
       ]);
+
+      // Track AI chat interaction in Upstash Redis
+      fetch(STATS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ metric: "ai" }),
+      }).catch(() => {});
     } catch {
       setMessages((prev) => [
         ...prev,
         {
           id: Date.now() + 1,
           role: "assistant",
-          content: "Could not reach the AI server yet. Check your VITE_CHAT_API_URL.",
+          content:
+            "Could not reach the AI server yet. Check your VITE_CHAT_API_URL.",
         },
       ]);
     } finally {
@@ -95,10 +105,10 @@ export default function ChatWidget() {
       onWheel={(e) => e.stopPropagation()}
     >
       {isOpen && (
-        <div className="mb-3 flex h-[460px] w-[340px] sm:w-[380px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0f101a]/95 text-white shadow-2xl backdrop-blur-md">
+        <div className="mb-3 flex h-[460px] w-[340px] sm:w-[380px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-gray-900/95 text-white shadow-2xl backdrop-blur-md">
           <div className="flex items-center justify-between border-b border-white/10 bg-white/5 px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-400">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-white">
                 <Bot className="h-4 w-4" />
               </div>
               <div>
@@ -123,7 +133,7 @@ export default function ChatWidget() {
             {messages.length === 0 ? (
               <div className="space-y-3">
                 <p className="rounded-xl bg-white/5 p-3 leading-relaxed text-gray-300">
-                  Hi! I’m David’s AI assistant. Ask me anything about his
+                  Hi! I'm David's AI assistant. Ask me anything about his
                   full-stack engineering experience, 3D portfolio, or projects.
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -132,7 +142,7 @@ export default function ChatWidget() {
                       key={prompt}
                       type="button"
                       onClick={() => sendMessage(prompt)}
-                      className="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1.5 text-left text-xs text-indigo-200 transition hover:bg-indigo-500/25"
+                      className="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1.5 text-xs text-indigo-200 transition hover:bg-indigo-500/20"
                     >
                       {prompt}
                     </button>
@@ -207,7 +217,7 @@ export default function ChatWidget() {
       <button
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label="Toggle AI Chat"
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 transition hover:scale-105 hover:bg-indigo-500 active:scale-95"
+        className="flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg transition hover:scale-105 hover:bg-indigo-500"
       >
         {isOpen ? (
           <X className="h-6 w-6" />
